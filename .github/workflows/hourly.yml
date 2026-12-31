@@ -1,0 +1,85 @@
+name: Hourly update
+
+# GitHub's scheduler often skips hours, so each run starts the next one.
+# The next run waits on the "wait" environment's timer (20 minutes, no machine used).
+# The schedule below only restarts the chain if it ever breaks.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: 'Wait for the timer first (used by automatic runs)'
+        type: boolean
+        default: false
+      from:
+        description: 'Redo hours from (UTC, e.g. 2026-12-25T06:00Z). Leave blank for a normal update.'
+        default: ''
+      to:
+        description: 'Redo hours to'
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  wait:
+    if: ${{ inputs.chain }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: wait
+    steps:
+      - run: echo 'Timer finished'
+
+  update:
+    needs: wait
+    if: ${{ !cancelled() && needs.wait.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    concurrency:
+      group: update
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Collect
+        shell: pwsh
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          if ($env:FROM -and $env:TO) { ./collect.ps1 -From $env:FROM -To $env:TO } else { ./collect.ps1 }
+      - name: Daily chain data
+        shell: pwsh
+        continue-on-error: true
+        run: ./daily.ps1
+      - name: Save
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data state
+          git diff --cached --quiet && exit 0
+          git commit -m 'Hourly data'
+          git pull --rebase
+          git push
+
+  next:
+    needs: update
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the next run unless one is already waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          n=0
+          for s in waiting queued pending; do
+            c=$(gh api "repos/$GH_REPO/actions/workflows/hourly.yml/runs?status=$s" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length")
+            n=$((n + c))
+          done
+          echo "Runs already waiting: $n"
+          if [ "$n" -eq 0 ]; then gh workflow run hourly.yml --ref main -f chain=true; fi

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hookit on Ink: the HKT dashboard</title>
+<style>
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap");
+@font-face{font-family:"Departure Mono";src:url("https://cdn.jsdelivr.net/gh/inkonchain/ink-kit@main/src/styles/fonts/DepartureMono-Regular.woff") format("woff");font-display:swap}
+:root{color-scheme:light;--page:#f4f3f9;--card:#fff;--ink:#160f1f;--ink2:#645c72;--line:#e3def2;--fill:#ece5fe;--mute:#a79fba;--hero:#7132f5;--tint:#f1ebff;--acc:#7132f5;--glow:rgba(113,50,245,.12);--s1:#7132f5;--s2:#e0661f;--s3:#00a383;--good:#1d7a45;--warn:#945300;--bad:#c23b3b;--goodb:#3da66718;--warnb:#e7954a22;--badb:#ec6d6d1c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#121118;--card:#1d1a28;--ink:#fff;--ink2:#b3abc6;--line:#362f4b;--fill:#2e2547;--mute:#81789a;--hero:#5b25cf;--tint:#271f3d;--acc:#ae86ff;--glow:rgba(174,134,255,.16);--s1:#9b6fff;--s2:#e76624;--s3:#00a888;--good:#4fbf7b;--warn:#e7954a;--bad:#f07f7f}}
+:root[data-theme=dark]{color-scheme:dark;--page:#121118;--card:#1d1a28;--ink:#fff;--ink2:#b3abc6;--line:#362f4b;--fill:#2e2547;--mute:#81789a;--hero:#5b25cf;--tint:#271f3d;--acc:#ae86ff;--glow:rgba(174,134,255,.16);--s1:#9b6fff;--s2:#e76624;--s3:#00a888;--good:#4fbf7b;--warn:#e7954a;--bad:#f07f7f}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font:500 15px/1.5 Satoshi,system-ui,sans-serif}b,h1,h2,h3{font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:28px 16px 56px}h1{font-size:40px;line-height:1.2;margin:0;max-width:18em;text-wrap:balance}h2{font-size:24px;line-height:1.2;margin:40px 0 4px}p{margin:0}.sub{color:var(--ink2)}a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nav{position:sticky;top:12px;z-index:5;display:flex;width:fit-content;max-width:calc(100% - 24px);margin:12px auto 0;padding:6px;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-radius:14px;box-shadow:0 10px 28px var(--glow),0 2px 10px #00000012}
+.nav a,.nav button,.seg button{flex:none;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:500 14px/24px Satoshi,system-ui,sans-serif;padding:5px 16px;text-decoration:none;cursor:pointer;white-space:nowrap}.nav a:hover,.nav button:hover,.seg button:hover{background:var(--fill)}
+.seg{display:flex;gap:8px}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.stale{margin-top:16px;padding:12px 16px;border-radius:14px;background:var(--badb);color:var(--bad)}
+.head{font-size:22px;line-height:1.35;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}.flow a{color:inherit;text-decoration:none;display:block;border-radius:14px}.flow .card{height:100%}.flow a:hover .card{border-color:var(--acc)}
+.flow span{color:var(--ink2);font-size:14px;display:block}.flow b{display:block;font-size:26px;line-height:1.2;margin:6px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:20px}.tile b{display:block;font-size:26px;margin:2px 0}.tile span{color:var(--ink2);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:16px}
+.card h3{font-size:16px;margin:0}.card .sub{font-size:14px;min-height:21px}svg{display:block;width:100%;height:190px;touch-action:pan-y}svg text{font:11px "Departure Mono",ui-monospace,monospace;fill:var(--ink2)}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--ink2)}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:11px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--ink2);font-weight:500;font-size:14px}tbody tr:last-child td{border-bottom:0}
+.g{color:var(--good)}.w{color:var(--warn)}.b{color:var(--bad)}
+td .tag{display:inline-block;border-radius:8px;padding:2px 10px;font-size:14px}.tag.g{background:var(--goodb)}.tag.w{background:var(--warnb)}.tag.b{background:var(--badb)}
+.st td:last-child{white-space:normal;text-align:left;color:var(--ink2)}.st td:nth-child(2),.st th{text-align:left}
+.sig{margin-top:16px;padding:6px 14px}.sig td:first-child{white-space:normal;min-width:210px;font-weight:700}.sig td:first-child small{display:block;color:var(--ink2);font-size:14px;font-weight:500}
+section{margin-top:56px}section>h2{margin:0;font-size:32px}section>h3{font-size:20px;margin:28px 0 0}.verd{font-size:17px;margin-top:8px;max-width:75ch}
+details{margin-top:56px;border:1px solid var(--line);border-radius:14px;padding:18px}summary{cursor:pointer;font-size:20px;font-weight:700}details .bar{display:flex;margin-top:16px}
+ul{padding-left:18px;margin:10px 0 0;color:var(--ink2);max-width:90ch}li{margin:4px 0}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;box-shadow:0 10px 28px var(--glow);display:none;z-index:9;max-width:260px}
+@media(max-width:760px){h1{font-size:30px}.head{font-size:18px}section>h2{font-size:26px}.flow{grid-template-columns:1fr 1fr;gap:10px}.flow .card{padding:14px}.flow b{font-size:21px}.nav{margin:10px 12px 0}
+.st thead,.sig thead{display:none}.st tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.st td{display:block;border:0;padding:2px 0;white-space:normal}.st td:first-child{font-weight:700}
+.sig tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}.sig td{border:0;padding:2px 0;text-align:left;white-space:normal}.sig td:first-child{grid-column:1/-1}.sig tr:last-child,.st tr:last-child{border-bottom:0}.sig td[data-l]:before{content:attr(data-l) ": ";color:var(--ink2)}}
+.hero{background:var(--hero);color:#fff;border-radius:24px;padding:36px}.hero h1,.hero .head b,.hero .sub{color:#fff}.hero .flow .card{color:var(--ink);border-color:transparent}.hero .flow a:focus-visible{outline-color:#fff}.hero .flow a:hover .card{background:var(--tint)}.hero .stale{background:#fff}
+.nav{background:var(--card)}.nav a,.nav button{border-color:transparent;color:var(--acc);font-weight:700}.nav button{background:var(--hero);color:#fff}.nav button:hover{background:var(--hero);opacity:.88}
+.seg button{color:var(--acc)}.seg button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+section>h2,details summary,main>h2{color:var(--acc)}th{color:var(--acc);font-weight:700}
+@media(max-width:760px){.hero{padding:22px 16px;border-radius:20px}}
+</style><script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head><body><nav class="nav" aria-label="Sections"><a href="#s1">Ink</a><a href="#s2">Memecoins</a><a href="#s3">Hookit</a><a href="#s4">Early warnings</a><a href="#more" id="dl">Details</a><button id="th" type="button">Dark mode</button></nav><main><div class="hero">
+<div class="top"><div><h1>Is Hookit the launchpad to watch on Ink?</h1><p class="sub" id="upd">Loading...</p></div></div>
+<div id="stale"></div><p class="head" id="head"></p><div class="flow" id="flow"></div>
+<p class="sub" style="margin-top:20px">Each signal compares the last 3 days with the 3 days before. The idea being tested: a growing chain brings memecoins, memecoins bring Hookit fees, and Hookit spends part of its fees buying HKT.</p>
+</div><div id="story"></div>
+<section id="s4"><h2>4. What has moved before the HKT price?</h2><p class="verd" id="ewv"></p>
+<div class="card wide sig"><table><thead><tr><th>Early warnings</th><th>Next 6 hours</th><th>Next 24 hours</th><th>Chance from luck alone</th><th>Early call</th></tr></thead><tbody id="lead"></tbody></table></div>
+<p class="sub" style="margin-top:8px" id="ewn"></p>
+<h3>What moves at the same time as the price</h3><p class="sub">Useful to explain a move, not to predict one.</p>
+<div class="card wide sig"><table><thead><tr><th>Measure</th><th>Same 6 hours</th></tr></thead><tbody id="same"></tbody></table></div></section>
+<details id="more"><summary>Detailed trading charts</summary>
+<div class="bar"><div class="seg" role="group" aria-label="Time range"><button data-r="48">48 hours</button><button data-r="168" aria-pressed="true">7 days</button><button data-r="0">All</button></div></div>
+<div class="tiles" id="tiles"></div>
+<h2>Warning signs</h2><p class="sub">The cut-offs are judgement calls, not tested thresholds.</p>
+<div class="card wide" style="margin-top:12px"><table class="st"><thead><tr><th>Check</th><th>Status</th><th>Now</th></tr></thead><tbody id="checks"></tbody></table></div>
+<div id="charts"></div></details>
+<h2>Events</h2><ul id="events"></ul>
+<h2>How it works</h2><ul>
+<li>Signals: a rise of 10% or more over 3 days counts as bullish and a fall of 10% or more as bearish (3% for money parked on Ink). Shares and selling use fixed levels, shown beside each one. These cut-offs are judgement calls.</li>
+<li>Bot coins: since 25 December, a group of roughly 100 wallets has been launching coins by the hundred, trading each for a few minutes, and ending with no net buying. Each coin has the same pair of pools, so they can be spotted. Their trading is left out of every signal except the one about bots.</li>
+<li>Cooling: a bullish signal whose last day is down 20% or more on the day before.</li>
+<li>Ink charts start on 17 December. On 11 December Ink had a one-day trading spike to $106M with no rise in users, and it is left out because it hides the trend.</li>
+<li>Incentives: Hookit points and hopes of an Ink airdrop reward activity, so some of the growth here may be farming that stops when the rewards do.</li>
+<li>Coin trading covers coins priced in ETH, HKT or SENTRY in Uniswap v4 pools opened since October 2026, on Hookit, Sentry, Krakt and everywhere else on Ink. HKT, SENTRY and KRAKT themselves are left out.</li>
+<li>Ink, Base and Robinhood Chain figures come from DefiLlama and growthepie, once a day, for full UTC days. Everything else is hourly, from Ink's blockchain, Hookit and GeckoTerminal. NFT trading volume has no free feed, so only NFT app fees are shown.</li>
+<li>Early holders are wallets that first received HKT before 17 December 2026. Top 10 means the ten largest wallets on 25 December, excluding the pool.</li>
+<li>HKT value assumes a supply of 909 million. The exit estimate assumes liquidity in the main pool stays as it is.</li>
+<li>Download the <a href="data/hourly.csv">hourly</a> or <a href="data/daily.csv">daily</a> data. This is research, not investment advice. It is an independent page, not made or endorsed by Ink, Kraken or Hookit.</li></ul>
+</main><div id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg',SUP=909e6,$=id=>document.getElementById(id);let R=[],DY=[],EV=[],range=168,charts=[],ST=[];
+const el=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e};
+const h=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const tag=(x,c)=>{const d=h('td');d.append(h('span',x,c?'tag '+c:''));return d};
+const csv=t=>{const l=t.trim().split(/\r?\n/),c=l[0].split(',');return l.slice(1).map(s=>{const v=s.split(','),o={};c.forEach((k,i)=>o[k]=v[i]);return o})};
+const usd=v=>v==null?'-':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e4?'$'+(v/1e3).toFixed(1)+'K':v>=1?'$'+Math.round(v).toLocaleString('en-US'):'$'+v.toPrecision(3);
+const pct=(v,s)=>v==null?'-':(s&&v>0?'+':'')+v.toFixed(Math.abs(v)<10?1:0)+'%';const num=v=>v==null?'-':Math.round(v).toLocaleString('en-US');const eth=v=>v==null?'-':v.toFixed(0)+' ETH';
+const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+function sum(k,i,n){if(i-n+1<0)return null;let s=0;for(let j=i-n+1;j<=i;j++){const v=R[j][k];if(v==null)return null;s+=v}return s}
+function ratio(a,b,i,n,m){const x=sum(a,i,n),y=sum(b,i,n);return x==null||y==null||!y?null:x/y*(m||1)}
+function prep(raw){R=raw.map(o=>{const r={t:Date.parse(o.hour)};for(const k in o)if(k!='hour')r[k]=o[k]===''||o[k]==null?null:+o[k];return r});
+ let e=null,p=null;R.forEach((r,i)=>{const w=R.slice(Math.max(0,i-12),i+1).map(x=>Math.sqrt(x.pool_eth*x.pool_hkt)).sort((a,b)=>a-b),L=w[w.length>>1],q=1/Math.sqrt(r.price_eth);r.pe=L/q;r.ph=L*q});
+ R.forEach(r=>{if(r.eth_usd==null)r.eth_usd=e;else e=r.eth_usd;if(r.pons_usd==null)r.pons_usd=p;else p=r.pons_usd;r.net=r.buy_eth-r.sell_eth;r.vol=r.vol_new_eth+r.vol_old_eth;r.usd=r.price_eth*r.eth_usd;r.pool_usd=r.pe*r.eth_usd;r.rw=r.sentry_wallets==null?null:r.hookit_wallets+r.sentry_wallets+r.krakt_wallets;r.t10m=r.top10_hkt/1e6});
+ R.forEach((r,i)=>{r.fee24=sum('revenue_usd',i,24);r.bb24=sum('buyback_usd',i,24);r.old24=ratio('vol_old_eth','vol',i,24,100);r.first24=sum('first_buyers',i,24);const n=sum('net',i,24);r.net24=n;r.netp=n==null?null:n/R[i-23].pe*100;r.abs24=ratio('early_sold','hkt_bought',i,24,100);const u=k=>{const s=sum(k,i,24);return s==null?null:s};r.share=ratio('hookit_wallets','rw',i,24,100)})}
+function more(){R.forEach(r=>{const n=r.sentry_vol_eth==null;r.hk=r.vol;r.pad=n?null:r.vol+r.sentry_vol_eth+r.krakt_vol_eth;r.real=n||r.other_vol_eth==null?null:r.pad+r.other_vol_eth;r.realusd=r.real==null?null:r.real*r.eth_usd;r.botusd=r.bot_vol_eth==null?null:r.bot_vol_eth*r.eth_usd;r.launch=r.sentry_launches==null?null:r.hookit_launches+r.sentry_launches+r.krakt_launches});
+ R.forEach((r,i)=>{r.pshare=ratio('hk','pad',i,24,100);r.ashare=ratio('hk','real',i,24,100);r.real24=sum('realusd',i,24);r.bot24=sum('botusd',i,24);r.launch24=sum('launch',i,24);r.hl24=sum('hookit_launches',i,24);r.rw24=sum('rw',i,24)})}
+function daily(rows){const m={};rows.forEach(o=>{const t=Date.parse(o.date+'T00:00Z');(m[t]=m[t]||{t})[o.chain+'_'+o.metric]=+o.value});const b={};R.forEach(r=>{const d=Math.floor(r.t/864e5)*864e5;if(r.botusd!=null)b[d]=(b[d]||0)+r.botusd});
+ DY=Object.values(m).sort((a,z)=>a.t-z.t);DY.forEach(d=>{const b0=b[d.t]||0;d.bot=b0;d.ink_real=d.ink_dex_usd==null?null:Math.max(0,d.ink_dex_usd-b0);d.apps=['trading','lending','perps','bridges','launchpads','nfts','other'].reduce((s,k)=>s+(d['ink_fees_'+k]||0),0)||null});
+ DY.forEach((d,i)=>{for(const k of['ink_real','base_dex_usd','robinhood_dex_usd'])d[k+'3']=davg(k,i)})}
+function davg(k,i,n){n=n||3;if(i-n+1<0)return null;let s=0;for(let j=i-n+1;j<=i;j++){const v=DY[j][k];if(v==null)return null;s+=v}return s/n}
+const chg=(a,b)=>a==null||!b?null:(a/b-1)*100;
+// last day with data for a daily measure, then 3 days against the 3 before, and the latest day against the one before
+function dc(k){let i=DY.length-1;while(i>=0&&DY[i][k]==null)i--;if(i<5)return{};return{v:davg(k,i),c:chg(davg(k,i),davg(k,i-3)),d:chg(DY[i][k],DY[i-1][k])}}
+function hc(k){const i=R.length-1,a=sum(k,i,72),b=sum(k,i-72,72),x=sum(k,i,24),y=sum(k,i-24,24);return{v:a==null?null:a/3,c:chg(a,b),d:chg(x,y)}}
+function hr(a,b){const i=R.length-1;return{v:ratio(a,b,i,72,100),p:ratio(a,b,i-72,72,100),d:ratio(a,b,i,24,100)}}
+const mv=(c,t)=>c==null?null:c>=t?1:c<=-t?-1:0,lv=(v,hi,lo)=>v==null?null:v>=hi?1:v<lo?-1:0;
+function signals(){const u=dc('ink_users'),v=dc('ink_real'),s=dc('ink_stables_usd'),t=dc('ink_tvl_usd'),b=dc('base_dex_usd'),rb=dc('robinhood_dex_usd'),f=dc('apps');
+ const riv=b.c==null||rb.c==null?null:(b.c+rb.c)/2,gap=v.c==null||riv==null?null:v.c-riv,park=s.v==null||t.v==null?{}:{v:s.v+t.v,c:((s.v+t.v)/(s.v/(1+s.c/100)+t.v/(1+t.c/100))-1)*100,d:null};
+ const row=(n,w,x,o,sg)=>({n,w,now:x.v==null?'-':o(x.v),c:x.c==null?'-':pct(x.c,1),d:x.d==null?'-':pct(x.d,1),s:sg===undefined?mv(x.c,10):sg}),day=z=>usd(z)+' a day',cnt=z=>num(z)+' a day',sh=(n,w,x,sg)=>({n,w,now:pct(x.v),c:x.p==null?'-':'was '+pct(x.p),d:x.d==null?'-':'now '+pct(x.d),s:sg});
+ const la=hc('launch'),lw=hc('rw'),rv=hc('realusd'),i=R.length-1,bs=sum('botusd',i,72),rs=sum('realusd',i,72),bp=sum('botusd',i-72,72),rp=sum('realusd',i-72,72),bt=sum('botusd',i,24),rt=sum('realusd',i,24),bot={v:bs==null?null:bs/(bs+rs)*100,p:bp==null?null:bp/(bp+rp)*100,d:bt==null?null:bt/(bt+rt)*100};
+ const p=hr('hk','pad'),w=hr('hookit_wallets','rw'),a=hr('hk','real'),e=hr('early_sold','hkt_bought'),rev=hc('revenue_usd'),old=hc('vol_old_eth');
+ return[[row('People using Ink','Wallets active each day',u,cnt),row('Trading on Ink','All exchanges, bot coins left out',v,day),{n:'Growing faster than rivals',w:'Trading growth against Base and Robinhood Chain',now:gap==null?'-':(gap>0?'+':'')+Math.round(gap)+' points',c:'Ink '+pct(v.c,1)+', rivals '+pct(riv,1),d:'-',s:mv(gap,10)},row('Money parked on Ink','Deposits plus stablecoins. If it stays flat, traders come and go without leaving more money behind',park,usd,mv(park.c,3)),row('Fees people pay to Ink apps','Lending, trading, NFTs and the rest',f,day)],
+ [row('New coins launched','On Hookit, Sentry and Krakt',la,cnt),row('Wallets launching coins','One wallet can launch many coins, so this is harder to fake',lw,cnt),row('Coin trading','Every coin on Ink, bot coins left out',rv,day),sh('Trading done by bot coins','Bearish at 25% or more: headline volume is not real demand',bot,bot.v==null?null:bot.v>=25?-1:bot.v<5?1:0)],
+ [sh('Share of launchpad trading','Against Sentry and Krakt. Bullish at 50%, bearish under 33%',p,lv(p.v,50,33)),sh('Share of wallets launching coins','Same three launchpads. Bullish at 50%, bearish under 33%',w,lv(w.v,50,33)),sh('Share of all coin trading','Includes coins launched without a launchpad. Bullish at 40%, bearish under 20%',a,lv(a.v,40,20)),row('Hookit revenue','Part of it buys HKT',rev,day),row('Trading in coins over 3 days old','Shows whether Hookit coins last',{v:old.v==null?null:old.v*R[i].eth_usd,c:old.c,d:old.d},day),sh('Early holders selling HKT','As a share of HKT bought. Bullish under 50%, bearish at 80% or more',e,e.v==null?null:e.v<50?1:e.v>=80?-1:0)]]}
+const Q=['1. Is Ink growing?','2. Are memecoins picking up?','3. Is Hookit winning?'];
+const CH=[[['Trading on Ink','US dollars a day. Bot coins are shown separately',[['ink_real','Real trading','--s1'],['bot','Bot coins','--s2']],usd,{zero:1,src:'d',n:10,sh:1}],['People using Ink','Active wallets a day',[['ink_users','Wallets','--s1']],num,{zero:1,src:'d',n:10,sh:1}],['Ink against rival chains','Trading volume, 3-day average, start = 100',[['ink_real3','Ink','--s1'],['base_dex_usd3','Base','--s2'],['robinhood_dex_usd3','Robinhood Chain','--s3']],v=>v==null?'-':v.toFixed(0),{idx:1,src:'d',n:10,sh:1}],['Money parked on Ink','US dollars',[['ink_stables_usd','Stablecoins','--s1'],['ink_tvl_usd','Deposits in apps','--s2']],usd,{zero:1,src:'d',n:10,sh:1}]],
+ [['Coins launched','Rolling 24 hours, three launchpads',[['launch24','All three','--s1'],['hl24','Hookit','--s2']],num,{zero:1,all:1,sh:1}],['Coin trading','Rolling 24 hours, US dollars',[['real24','Real coins','--s1'],['bot24','Bot coins','--s2']],usd,{zero:1,all:1,sh:1}]],
+ [['Hookit share of trading','Rolling 24 hours',[['pshare','Of launchpad trading','--s1'],['ashare','Of all coin trading','--s2']],pct,{zero:1,all:1,sh:1}],['HKT price','US dollars. Numbers mark the events listed below',[['usd','HKT','--s1']],usd,{ev:1,all:1,sh:1}]]];
+const badge=s=>s==null?['No data yet','']:s>0?['\u25B2 Bullish','g']:s<0?['\u25BC Bearish','b']:['\u25CF Flat','w'];
+// a signal is cooling when its 3-day reading is bullish but the last day dropped by 20% or more
+const cool=x=>x.s>0&&/^-\d/.test(x.d)&&parseFloat(x.d)<=-20;
+function verdict(S){const g=S.filter(x=>x.s>0).length,b=S.filter(x=>x.s<0).length,o=S.filter(cool).length,y=g-b>=2,fade=y&&o>=2;return{g,b,o,k:(g-b-o)/S.length,w:fade?['Yes, but cooling','w']:y?['Yes','g']:b-g>=2?['No','b']:['Mixed','w']}}
+const names=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],low=s=>/^(Hookit|HKT|Ink)/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+function say(S){const g=S.filter(x=>x.s>0).map(x=>low(x.n)),b=S.filter(x=>x.s<0).map(x=>low(x.n));const c=S.filter(cool).map(x=>low(x.n));return((g.length?'For: '+names(g)+'. ':'')+(b.length?'Against: '+names(b)+'.':'')||'No clear signal either way.')+(c.length?' Dropped sharply in the last day: '+names(c)+'.':'')}
+function storyLayout(){const w=$('story');Q.forEach((q,n)=>{const s=h('section');s.id='s'+(n+1);const v=h('p',null,'verd');v.id='v'+n;const c=h('div',null,'card wide sig'),t=h('table'),th=h('thead'),tr=h('tr');['Signal','Last 3 days','Change','Last day','Reading'].forEach(x=>tr.append(h('th',x)));th.append(tr);const tb=h('tbody');tb.id='t'+n;t.append(th,tb);c.append(t);const g=h('div',null,'grid');CH[n].forEach(c=>g.append(card(c)));s.append(h('h2',q),v,g,c);if(n==0){const p=h('p',null,'sub');p.id='cats';p.style.marginTop='10px';s.append(p)}w.append(s)})}
+function cats(){const N={lending:'lending and yield',trading:'trading apps',perps:'perps',bridges:'bridges',launchpads:'launchpads',nfts:'NFT apps'},A=Object.keys(N).map(k=>({k,x:dc('ink_fees_'+k)})).filter(a=>a.x.v!=null).sort((a,b)=>b.x.v-a.x.v);$('cats').textContent=A.length?'Where the fees come from, a day over the last 3 days: '+A.map(a=>N[a.k]+' '+usd(a.x.v)+' ('+pct(a.x.c,1)+')').join(', ')+'.':''}
+function story(){const S=signals(),V=S.map(verdict),g=V.reduce((s,v)=>s+v.g,0),b=V.reduce((s,v)=>s+v.b,0),k=V.reduce((m,v,i)=>v.k<V[m].k?i:m,0),hd=$('head');hd.replaceChildren(h('b',g+' bullish','g'),', ',h('b',b+' bearish','b'),' signals over 3 days'+(V.some(v=>v.o)?', and '+V.reduce((s,v)=>s+v.o,0)+' of the bullish ones dropped sharply in the last day':'')+'. Weakest link: '+['Ink itself','memecoin activity','Hookit\u2019s lead'][k]+'.');
+ S.forEach((L,n)=>{const v=$('v'+n);v.replaceChildren(h('b',V[n].w[0]+'. ',V[n].w[1]),say(L));const t=$('t'+n);t.replaceChildren();L.forEach(x=>{const r=h('tr'),a=h('td',x.n);a.append(h('small',x.w));r.append(a);[['Last 3 days',x.now],['Change',x.c],['Last day',x.d]].forEach(z=>{const d=h('td',z[1]);d.dataset.l=z[0];r.append(d)});const B=badge(x.s);r.append(tag(B[0],B[1]));t.append(r)})});
+ const f=$('flow');f.replaceChildren();Q.forEach((q,n)=>{const a=h('a'),c=h('div',null,'card');a.href='#s'+(n+1);c.append(h('span',q),h('b',V[n].w[0],V[n].w[1]),h('span',V[n].g+' bullish, '+V[n].b+' bearish'+(V[n].o?', '+V[n].o+' cooling':'')));a.append(c);f.append(a)});
+ const r=R[R.length-1],d=R[R.length-73],e=R[R.length-25],a=h('a'),c=h('div',null,'card');a.href='#s4';c.append(h('span','HKT price'),h('b',usd(r.usd)),h('span',pct(chg(r.usd,d&&d.usd),1)+' in 3 days, '+pct(chg(r.usd,e&&e.usd),1)+' in 24 hours'));a.append(c);f.append(a);cats()}
+function exitFall(r,share){const L=Math.sqrt(r.pe*r.ph),q=Math.sqrt(r.ph/r.pe),q2=q+r.top10_hkt*share/L;return (1-(q/q2)**2)*100}
+function tiles(){const i=R.length-1,r=R[i],d=R[i-24],box=$('tiles');box.replaceChildren();const ch=(a,b)=>a==null||!b?null:(a/b-1)*100;
+ const T=[['HKT price',usd(r.usd),pct(ch(r.usd,d&&d.usd),1)+' in 24 hours'],['HKT value',usd(r.usd*SUP),(r.usd*SUP/(r.fee24*365)).toFixed(1)+'x yearly Hookit revenue'],['Hookit revenue, 24 hours',usd(r.fee24),pct(ch(r.fee24,d&&d.fee24),1)+' vs day before'],['First-time HKT buyers, 24 hours',num(r.first24),d&&d.first24!=null?num(d.first24)+' the day before':''],['If the top 10 sold 10%','-'+exitFall(r,.1).toFixed(0)+'%','estimated price fall'],['Tokens above $50K',r.coins50k==null?'-':num(r.coins50k),'over a day old, with $10K+ daily volume']];
+ if(r.ink_tokens_usd!=null)T.push(['Ink token trading, 24 hours',usd(r.ink_tokens_usd),'all launchpads, busiest 100 pools']);
+ T.forEach(x=>{const c=h('div',null,'card tile');c.append(h('span',x[0]),h('b',x[1]),h('span',x[2]));box.append(c)})}
+function checks(){const i=R.length-1,r=R[i],b=$('checks');b.replaceChildren();let pk=0;for(let j=Math.max(0,i-167);j<=i;j++)if(R[j].fee24>pk)pk=R[j].fee24;
+ const fd=(1-r.fee24/pk)*100,td=R[i-24]?(1-r.top10_hkt/R[i-24].top10_hkt)*100:0,n72=sum('net',i,72);
+ const lev=(v,w,x)=>v>=x?2:v>=w?1:0;const S=[['Hookit revenue is falling',lev(fd,30,50),'24-hour revenue is '+Math.floor(Math.max(0,fd))+'% below its 7-day high. Warns at 30%, alarms at 50%.'],
+ ['Early holders are outselling new demand',lev(r.abs24,80,100),'Early holders sold '+pct(r.abs24)+' as much HKT as was bought. Warns at 80%, alarms at 100%.'],
+ ['More ETH is leaving than entering',r.net24<0?(n72<0?2:1):0,(r.net24>=0?'+':'')+r.net24.toFixed(1)+' ETH in 24 hours'+(n72==null?'':', '+(n72>=0?'+':'')+n72.toFixed(1)+' over 3 days')+'. Warns if the day is negative, alarms if 3 days are too.'],
+ ['The top 10 wallets are cutting',lev(td,2,5),'Their combined holdings '+(td>=0?'fell ':'rose ')+Math.abs(td).toFixed(1)+'% in 24 hours. Warns at a 2% fall, alarms at 5%.']];
+ S.forEach(s=>{const tr=h('tr');tr.append(h('td',s[0]),tag(['\u2713 Clear','\u25B2 Warning','\u25A0 Alarm'][s[1]],['g','w','b'][s[1]]),h('td',s[2]));b.append(tr)})}
+const C=[['Price and the engine','Revenue pays for the buybacks. PONS revenue collapsed weeks before its price did.',[
+ ['HKT price','US dollars. Numbers mark the events listed below',[['usd','HKT','--s1']],usd,{ev:1}],
+ ['Hookit revenue and buybacks','Rolling 24-hour totals',[['fee24','Revenue','--s1'],['bb24','Buybacks','--s2']],usd,{zero:1}],
+ ['Volume from tokens over 3 days old','Share of Hookit token volume, rolling 24 hours. Higher means activity lasts',[['old24','Older tokens','--s1']],pct,{zero:1}],
+ ['Hookit share of launching wallets','Against Sentry and Krakt, rolling 24 hours, wallets counted hourly',[['share','Hookit','--s1']],pct,{zero:1}]]],
+ ['Demand against selling','Can new buyers absorb the wallets that got in early?',[
+ ['First-time HKT buyers','Rolling 24-hour total',[['first24','First-time buyers','--s1']],num,{zero:1}],
+ ['Net buying','ETH in minus ETH out over 24 hours, as a share of the ETH in the pool a day earlier',[['netp','Net buying','--s1']],pct,{zero:1}],
+ ['Early-holder selling','As a share of all HKT bought, rolling 24 hours. Above 100% means demand is not keeping up',[['abs24','Early-holder selling','--s1']],pct,{zero:1,ref:100}],
+ ['Top 10 wallets','HKT held, in millions',[['t10m','Top 10','--s1']],v=>v==null?'-':v.toFixed(1)+'M',{}]]],
+ ['Outside forces and exit room','A thin pool makes every large sale hurt more.',[
+ ['ETH in the main pool','US dollars, ignoring liquidity that is added for only a few hours',[['pool_usd','Pool','--s1']],usd,{zero:1}],
+ ['HKT, PONS and ETH','Start of the range = 100',[['usd','HKT','--s1'],['pons_usd','PONS','--s2'],['eth_usd','ETH','--s3']],v=>v==null?'-':v.toFixed(0),{idx:1}]]]];
+function card(c){const d=h('div',null,'card');d.append(h('h3',c[0]),h('p',c[1],'sub'));if(c[2].length>1){const k=h('div',null,'key');c[2].forEach(z=>{const p=h('span'),i=h('i');i.style.background='var('+z[2]+')';p.append(i,z[1]);k.append(p)});d.append(k)}const v=el('svg',{role:'img','aria-label':c[0],tabindex:0});d.append(v);charts.push({c,v});return d}
+function layout(){charts=[];storyLayout();const w=$('charts');C.forEach(s=>{w.append(h('h2',s[0]),h('p',s[1],'sub'));const g=h('div',null,'grid');s[2].forEach(c=>g.append(card(c)));w.append(g)})}
+function nice(a,b){const s=(b-a)/4||1,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(x=>x*p>=s)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+m*1e-6;v+=m)o.push(Math.abs(v)<m*1e-6?0:v);return o}
+function draw(){charts.forEach(o=>{const[c,v]=[o.c,o.v];if(!v.clientWidth)return;const dy=c[4].src==='d',D=dy?DY.slice(-c[4].n):c[4].all||!range?R:R.slice(-range),W=v.clientWidth||460,H=190,l=48,r=10,t=14,b=22,opt=c[4];v.setAttribute('viewBox','0 0 '+W+' '+H);v.replaceChildren();
+ const S=c[2].map(z=>{let f=null;return D.map(q=>{let y=q[z[0]];if(opt.idx&&y!=null){f=f||y;y=y/f*100}return y})});const A=S.flat().filter(y=>y!=null&&isFinite(y));
+ if(A.length<2){el('text',{x:W/2,y:H/2,'text-anchor':'middle'},v,'Not enough data yet');o.S=null;return}
+ let lo=Math.min(...A),hi=Math.max(...A);if(opt.zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}if(opt.ref!=null)hi=Math.max(hi,opt.ref);const pad=(hi-lo||1)*.08;hi+=pad;if(!(opt.zero&&lo===0))lo-=pad;
+ const X=i=>l+i/(D.length-1)*(W-l-r),Y=y=>t+(hi-y)/(hi-lo)*(H-t-b);
+ nice(lo,hi).forEach(y=>{el('line',{x1:l,x2:W-r,y1:Y(y),y2:Y(y),stroke:'var(--line)'},v);el('text',{x:l-6,y:Y(y)+4,'text-anchor':'end'},v,c[3]===usd&&y>=1e6?'$'+(+(y/1e6).toFixed(2))+'M':c[3]===usd&&y>=1e3?'$'+(y/1e3).toFixed(y%1e3?1:0)+'K':c[3]===usd&&y>0?'$'+(+y.toPrecision(2)):c[3]===usd?'$0':c[3]===pct?(+y.toFixed(1))+'%':c[3](y))});
+ const step=Math.max(1,Math.ceil(D.length/(dy?1:24)/(W<420?4:6)));let k=0;D.forEach((q,i)=>{const d=new Date(q.t);if(d.getUTCHours()===0){if(k%step===0&&X(i)<W-26&&X(i)>l+4)el('text',{x:X(i),y:H-5,'text-anchor':'middle'},v,d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}));k++}});
+ if(opt.sh){const x0=X(Math.max(0,D.length-(dy?3:72)));v.insertBefore(el('rect',{x:x0,y:t,width:W-r-x0,height:H-t-b,fill:'var(--mute)',opacity:.13}),v.firstChild)}
+ if(opt.ref!=null){el('line',{x1:l,x2:W-r,y1:Y(opt.ref),y2:Y(opt.ref),stroke:'var(--ink2)','stroke-dasharray':'4 3'},v)}
+ if(opt.ev)EV.forEach((e,n)=>{const i=D.findIndex(q=>q.t>=e.t);if(i<0||e.t<D[0].t)return;el('line',{x1:X(i),x2:X(i),y1:t,y2:H-b,stroke:'var(--mute)','stroke-dasharray':'2 3'},v);el('text',{x:X(i)+4,y:t+6},v,n+1)});
+ S.forEach((s,n)=>{let p='',on=0;s.forEach((y,i)=>{if(y==null||!isFinite(y)){on=0;return}p+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1);on=1});el('path',{d:p,fill:'none',stroke:'var('+c[2][n][2]+')','stroke-width':2,'stroke-linejoin':'round'},v)});
+ o.x=el('line',{y1:t,y2:H-b,stroke:'var(--ink2)',visibility:'hidden'},v);Object.assign(o,{S,X,D,l,r,W})})}
+function hover(o,i,cx,cy){charts.forEach(q=>{if(q.S&&q.D[i]&&q.D.length===o.D.length&&q.D[i].t===o.D[i].t){q.x.setAttribute('x1',q.X(i));q.x.setAttribute('x2',q.X(i));q.x.setAttribute('visibility','visible')}});const t=$('tip');t.replaceChildren(h('div',o.c[4].src==='d'?new Date(o.D[i].t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}):when(o.D[i].t),'sub'));o.c[2].forEach((z,n)=>{const d=h('div');d.append(h('b',o.c[3](o.S[n][i])),' '+z[1]);t.append(d)});t.style.display='block';const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(cx+14,innerWidth-w-8))+'px';t.style.top=Math.max(8,cy-t.offsetHeight-12)+'px'}
+function unhover(){$('tip').style.display='none';charts.forEach(q=>q.x&&q.x.setAttribute('visibility','hidden'))}
+function bind(){charts.forEach(o=>{let k=null;const mv=e=>{if(!o.S)return;const b=o.v.getBoundingClientRect(),i=Math.round(((e.clientX-b.left)/b.width*o.W-o.l)/(o.W-o.l-o.r)*(o.D.length-1));k=Math.max(0,Math.min(o.D.length-1,i));hover(o,k,e.clientX,e.clientY)};o.v.addEventListener('pointermove',mv);o.v.addEventListener('pointerdown',mv);o.v.addEventListener('pointerleave',unhover);o.v.addEventListener('blur',unhover);
+ o.v.addEventListener('keydown',e=>{if(!o.S||!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();const n=o.D.length-1;k=Math.max(0,Math.min(n,(k==null?n:k)+(e.key==='ArrowLeft'?-1:1)));const b=o.v.getBoundingClientRect();hover(o,k,b.left+o.X(k)/o.W*b.width,b.top+40)})})}
+// Early warnings: does a 6-hour change in a measure come before a price move? Re-run on every load.
+function score(){const n=R.length,P=R.map(r=>Math.log(r.price_eth)),I=[['Hookit revenue','revenue_usd',5],['Trading in older Hookit coins','vol_old_eth',.05],['Trading in new Hookit coins','vol_new_eth',.5],['Hookit launches','hookit_launches',.5],['Wallets launching on Hookit','hookit_wallets',.5],['First-time HKT buyers','first_buyers',1],['Early holders selling','early_sold',1e4],['Hookit buybacks','buyback_usd',5],['Sentry trading','sentry_vol_eth',.5],['Coin trading outside launchpads','other_vol_eth',2],['Bot-coin trading','bot_vol_eth',5],['Net HKT buying','net',null],['HKT price itself (baseline)','mom',null]];
+ const m=(k,a,b)=>{let s=0;for(let i=a;i<=b;i++){if(R[i][k]==null)return null;s+=R[i][k]}return s/(b-a+1)},X=I.map(z=>R.map((r,t)=>{if(t<29)return null;if(z[1]==='mom')return P[t]-P[t-6];if(z[2]==null)return m(z[1],t-5,t);const a=m(z[1],t-5,t),b=m(z[1],t-29,t-6);return a==null||b==null?null:Math.log((a+z[2])/(b+z[2]))}));
+ const fwd=(o,l)=>R.map((r,t)=>t+o<0||t+o+l>=n?null:P[t+o+l]-P[t+o]),F6=fwd(0,6),F24=fwd(0,24),S6=fwd(-6,6);
+ const cor=(x,y,a,b,sh)=>{const L=b-a+1;let c=0,u=0,v=0,uu=0,vv=0,uv=0;for(let t=a;t<=b;t++){const p=x[t],q=y[a+(t-a+(sh||0))%L];if(p==null||q==null)continue;c++;u+=p;v+=q;uu+=p*p;vv+=q*q;uv+=p*q}const d=(c*uu-u*u)*(c*vv-v*v);return c<30||d<=0?null:(c*uv-u*v)/Math.sqrt(d)};
+ const a=29,e6=n-7,e24=n-25,mid=(a+e24)>>1,sc=v=>v==null?'-':(v>0?'+':'')+v.toFixed(2);
+ // chance test: slide the price against the measures and see how often the best of all 24 links looks this strong
+ const mx=[];for(let s=30;s<=e24-a-30;s+=3){let b=0;X.forEach((x,i)=>{if(i===12)return;b=Math.max(b,Math.abs(cor(x,F6,a,e6,s)||0),Math.abs(cor(x,F24,a,e24,s)||0))});mx.push(b)}
+ const rows=X.map((x,i)=>{const r6=cor(x,F6,a,e6),r24=cor(x,F24,a,e24),big=Math.max(Math.abs(r6||0),Math.abs(r24||0)),y=Math.abs(r24||0)>=Math.abs(r6||0)?F24:F6,h1=cor(x,y,a,mid),h2=cor(x,y,mid+1,y===F24?e24:e6),same=h1!=null&&h2!=null&&Math.sign(h1)===Math.sign(h2);return{n:I[i][0],i,r6,r24,big,dir:(y===F24?r24:r6)>0?1:-1,hrs:y===F24?24:6,same,h1,h2,now:x[n-1],luck:mx.filter(v=>v>=big).length/mx.length,s:cor(x,S6,a,n-1)}});
+ const base=rows[12].big,L=rows.filter(r=>r.i!==12&&(r.r6!=null||r.r24!=null)).sort((x,y)=>y.big-x.big);L.forEach(r=>{r.call=r.big<.2?['No link','']:!r.same?['Unstable: flipped between halves','w']:r.luck<=.1&&r.big>base?['Working lead','g']:['Weak lead','w']});
+ const B=$('lead');B.replaceChildren();L.slice(0,6).concat(rows[12]).forEach(r=>{const t=h('tr'),c=r.i===12,a=h('td',r.n);a.append(h('small',c?'Any useful lead must beat this':r.big<.2?'No clear pattern':'When this rises, HKT has tended to '+(r.dir>0?'rise':'fall')+' over the next '+r.hrs+' hours'));t.append(a);[['Next 6 hours',sc(r.r6)],['Next 24 hours',sc(r.r24)],['Chance from luck alone',c?'-':r.luck>=.995?'99%+':r.luck<.01?'under 1%':Math.round(r.luck*100)+'%']].forEach(z=>{const d=h('td',z[1]);d.dataset.l=z[0];t.append(d)});t.append(tag(c?'Baseline':r.call[0],c?'':r.call[1]));B.append(t)});
+ const T=$('same');T.replaceChildren();rows.filter(r=>r.i!==12&&r.s!=null).sort((x,y)=>Math.abs(y.s)-Math.abs(x.s)).slice(0,4).forEach(r=>{const t=h('tr'),d=h('td',sc(r.s));d.dataset.l='Same 6 hours';t.append(h('td',r.n),d);T.append(t)});
+ const b=L.find(r=>r.call[0]==='Working lead')||L.find(r=>r.call[0]==='Weak lead');$('ewv').replaceChildren(h('b',b?'Best lead so far: '+low(b.n)+'. ':'Nothing reliable yet. ',b&&b.call[1]==='g'?'g':'w'),b?'When it rises, HKT has tended to '+(b.dir>0?'rise':'fall')+' over the next '+b.hrs+' hours. '+(b.call[1]==='g'?'It has held in both halves of the data.':'Treat it as a guess: there is a '+(b.luck<.01?'under 1':Math.min(99,Math.round(b.luck*100)))+'% chance that luck alone gives a link this strong.')+(b.now==null?'':' Right now it is '+(b.now>0?'rising':'falling')+' compared with the day before.'):'No measure has moved before the price in a steady way.');
+ $('ewn').textContent='Scores run from -1 to +1, and 0 means no link. They use '+Math.floor(n/24)+' days of data and are worked out again with every update, so new data can overturn any call. A link is not proof of cause. The last figure allows for the fact that many measures were tried.';window.EW=rows}
+async function load(){try{const q='?'+Math.floor(Date.now()/3e5),[a,b,c]=await Promise.all(['data/hourly.csv','data/events.csv','data/daily.csv'].map(u=>fetch(u+q).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.text()})));
+ prep(csv(a));more();daily(csv(c));
+ EV=csv(b).map(e=>({t:Date.parse(e.time),label:e.label})).sort((x,y)=>x.t-y.t);const end=R[R.length-1].t+36e5,age=(Date.now()-end)/36e5;$('upd').textContent='Data to '+when(end);$('stale').replaceChildren();if(age>4)$('stale').append(h('div','The data is '+Math.floor(age)+' hours old. GitHub may be running late, or the update may have failed.','stale'));
+ story();
+ tiles();checks();draw();score();const u=$('events');u.replaceChildren();EV.forEach((e,i)=>u.append(h('li',(i+1)+'. '+new Date(e.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+': '+e.label)))}catch(e){$('upd').textContent='Could not load the data: '+e.message}}
+document.querySelectorAll('.seg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r==range);b.onclick=()=>{range=+b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
+const root=document.documentElement,isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,thl=()=>$('th').textContent=isDark()?'Light mode':'Dark mode';
+$('th').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}thl()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',thl);thl();$('dl').onclick=()=>{$('more').open=true};
+layout();bind();load();$('more').addEventListener('toggle',()=>R.length&&draw());addEventListener('resize',()=>R.length&&draw());setInterval(load,6e5);
+</script></body></html>
