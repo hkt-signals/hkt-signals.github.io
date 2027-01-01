@@ -22,7 +22,7 @@ $SENTRYPOOL='0x646984d72c4442f3c1e645020039bc2a8d7edb1e3683245b7b39c264ea8994af'
 $WETH='0x4200000000000000000000000000000000000006'
 $MAJ=@('0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98','0x0200c29006150606b650577bbe7b6248f58470c1','0xebadb0ec09651afc67db9038393fc7d3fcba9668','0x2d270e6886d130d724215a266106e6832161eaed','0xe343167631d89b6ffc58b88d6b7fb0228795491d')
 $EARLY=1797465600   # 17 Dec 2026 00:00 UTC
-$RPC=@('https://rpc-qnd.inkonchain.com','https://rpc-gel.inkonchain.com')
+$RPC=@('https://rpc-ten.inkonchain.com','https://rpc-gel.inkonchain.com')
 $sentryPx=0
 $epoch=[DateTime]::SpecifyKind([DateTime]'1970-01-01','Utc')
 function Ts([DateTime]$d){[long]($d.ToUniversalTime()-$epoch).TotalSeconds}
