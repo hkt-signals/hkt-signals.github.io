@@ -1099,9 +1099,9 @@ date,chain,metric,value
 2026-12-30,robinhood,tvl_usd,1.0197774e+09
 2026-12-30,robinhood,txs,2962233
 2026-12-30,robinhood,users,97300
-2026-12-31,base,dex_usd,9.8506594e+08
+2026-12-31,base,dex_usd,9.8507756e+08
 2026-12-31,base,stables_usd,5.1283423e+09
-2026-12-31,base,tvl_usd,4.2679552e+09
+2026-12-31,base,tvl_usd,4.2699985e+09
 2026-12-31,ink,dex_usd,19914196
 2026-12-31,ink,fees_bridges,2747.44
 2026-12-31,ink,fees_launchpads,20452.51
@@ -1111,7 +1111,7 @@ date,chain,metric,value
 2026-12-31,ink,fees_perps,32109
 2026-12-31,ink,fees_trading,18048.82
 2026-12-31,ink,stables_usd,7.1054945e+08
-2026-12-31,ink,tvl_usd,1.4840803e+08
-2026-12-31,robinhood,dex_usd,2.1400643e+08
+2026-12-31,ink,tvl_usd,1.4833327e+08
+2026-12-31,robinhood,dex_usd,2.1403103e+08
 2026-12-31,robinhood,stables_usd,9.6145275e+08
-2026-12-31,robinhood,tvl_usd,1.0236129e+09
+2026-12-31,robinhood,tvl_usd,1.0239092e+09
