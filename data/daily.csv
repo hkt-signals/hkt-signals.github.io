@@ -1100,7 +1100,7 @@ date,chain,metric,value
 2026-12-31,robinhood,txs,2812306
 2026-12-31,robinhood,users,87460
 2027-01-01,base,dex_usd,7.1580196e+08
-2027-01-01,base,stables_usd,5.1618085e+09
+2027-01-01,base,stables_usd,5.1617333e+09
 2027-01-01,base,tvl_usd,4.1124212e+09
 2027-01-01,ink,dex_usd,12147254
 2027-01-01,ink,fees_bridges,990.47
@@ -1113,5 +1113,5 @@ date,chain,metric,value
 2027-01-01,ink,stables_usd,7.1073822e+08
 2027-01-01,ink,tvl_usd,1.4851786e+08
 2027-01-01,robinhood,dex_usd,1.1519299e+08
-2027-01-01,robinhood,stables_usd,9.6538907e+08
+2027-01-01,robinhood,stables_usd,9.6515804e+08
 2027-01-01,robinhood,tvl_usd,1.0406214e+09
