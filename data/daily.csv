@@ -1101,8 +1101,8 @@ date,chain,metric,value
 2026-12-31,robinhood,users,87460
 2027-01-01,base,dex_usd,7.3101349e+08
 2027-01-01,base,stables_usd,5.1617333e+09
-2027-01-01,base,tvl_usd,4.0761329e+09
-2027-01-01,ink,dex_usd,9727211.2
+2027-01-01,base,tvl_usd,4.0406157e+09
+2027-01-01,ink,dex_usd,10027450
 2027-01-01,ink,fees_bridges,923.84
 2027-01-01,ink,fees_launchpads,20223.28
 2027-01-01,ink,fees_lending,112435.21
